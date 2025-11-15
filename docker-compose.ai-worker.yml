@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # Ollama - Free AI Model Server
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ai-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  # AI Worker - Document Processing with Ollama
+  ai-worker:
+    build:
+      context: ./ai-worker
+      dockerfile: Dockerfile
+    container_name: ai-worker
+    environment:
+      # AI Model Configuration
+      USE_OLLAMA: "true"
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: llama3.2
+
+      # Redis Configuration
+      REDIS_HOST: ${REDIS_HOST:-127.0.0.1}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_DB: 0
+      QUEUE_NAME: document-processing
+
+      # PostgreSQL Configuration
+      POSTGRES_HOST: ${DB_HOST:-127.0.0.1}
+      POSTGRES_PORT: ${DB_PORT:-5432}
+      POSTGRES_DB: ${DB_DATABASE:-accounting_saas}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-}
+
+      # Laravel API
+      LARAVEL_API_URL: http://host.docker.internal:8000/api
+      WEBHOOK_SECRET: ${AI_WORKER_WEBHOOK_SECRET:-local-dev-secret-123}
+
+      # Worker Configuration
+      MAX_WORKERS: 4
+      LOG_LEVEL: INFO
+    volumes:
+      - ./ai-worker:/app
+      - ai_worker_cache:/app/.cache
+    depends_on:
+      ollama:
+        condition: service_healthy
+    networks:
+      - ai-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+    driver: local
+  ai_worker_cache:
+    driver: local
+
+networks:
+  ai-network:
+    driver: bridge

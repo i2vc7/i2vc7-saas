@@ -1,0 +1,40 @@
+# Development docker-compose override
+version: '3.8'
+
+services:
+  backend:
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+    volumes:
+      - ./backend:/var/www
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    ports:
+      - "8000:8000"
+
+  queue:
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+
+  ai-worker:
+    environment:
+      LOG_LEVEL: DEBUG
+    command: python api.py
+    ports:
+      - "8001:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      target: deps
+    command: npm run dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+
+  nginx:
+    ports:
+      - "80:80"

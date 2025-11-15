@@ -1,0 +1,74 @@
+=====================================
+HOW TO RUN THIS PROJECT (NO DOCKER)
+=====================================
+
+IGNORE DOCKER! Use this instead:
+
+STEP 1: Run Setup (ONE TIME ONLY)
+==================================
+Double-click: SETUP-NOW.bat
+
+Wait for it to finish (5-10 minutes for first time)
+
+
+STEP 2: Start the App (Every Time)
+===================================
+You need 3 terminal windows running:
+
+1. Double-click: start-backend.bat
+   (Wait until you see "Laravel development server started")
+
+2. Double-click: start-frontend.bat
+   (Wait until you see "Ready in X.Xs")
+
+3. Double-click: start-queue.bat
+   (Will show "Processing" messages when documents uploaded)
+
+
+STEP 3: Open Browser
+=====================
+Go to: http://localhost:3000
+
+
+THAT'S IT!
+==========
+
+Create an account and start testing!
+
+
+TROUBLESHOOTING
+===============
+
+Problem: Composer install stuck
+Solution: Let it finish. First time takes 5-10 minutes on Windows.
+
+Problem: Port 8000 in use
+Solution: Close other apps using port 8000, or edit start-backend.bat
+         Change "php artisan serve" to "php artisan serve --port=8001"
+         Then edit frontend\.env.local and change URL to :8001
+
+Problem: Nothing works
+Solution: Make sure you ran SETUP-NOW.bat first!
+
+Problem: Frontend can't connect
+Solution: Make sure backend is running (start-backend.bat)
+         Test: http://localhost:8000/api/webhooks/health
+         Should show: {"status":"healthy"}
+
+
+NEED MORE HELP?
+===============
+1. START-HERE.md - Simple guide
+2. TROUBLESHOOTING.md - Common problems
+3. SETUP-LOCAL.md - Detailed setup
+
+
+DO NOT USE:
+===========
+- docker-compose (skip Docker completely)
+- .env.production.example (that's for production)
+
+USE THIS:
+=========
+- backend\.env (will be created from .env.example)
+- frontend\.env.local (will be created automatically)

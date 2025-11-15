@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'ai_worker' => [
+        'url' => env('AI_WORKER_URL', 'http://ai-worker:8000'),
+        'webhook_secret' => env('AI_WORKER_WEBHOOK_SECRET'),
+    ],
+
 ];
